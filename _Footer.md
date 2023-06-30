@@ -1,11 +1,11 @@
 # What's new
 
-- Debug information: option `--di` in `tsc`
+### - Debug information: option `--di` in `tsc`
 ```cmd
 tsc --opt_level=0 --di --emit=obj <file>.ts
 ```
 
-- Logical Assignments
+### - Logical Assignments
 ```TypeScript
 function foo1(f?: (a: number) => number) {
     f ??= ((a: number) => a)
@@ -29,7 +29,7 @@ function main() {
 }
 ```
 
-- Optional type in tuple
+### - Optional type in tuple
 ```TypeScript
 function main() {
     type StaffAccount = [number, string, string, string?];
@@ -48,7 +48,7 @@ function main() {
 }
 ```
 
-- ```union type``` in ```yield```
+### - ```union type``` in ```yield```
 
 ```TypeScript
 function* g() {
@@ -69,14 +69,14 @@ function main() {
 }
 ```
 
-- Well-Known Symbols
+### - Well-Known Symbols
 
 * ```toPrimitive```
 
 ```TypeScript
     const object1 = {
 
-        [Symbol.toPrimitive](hint: string) : string | number | boolean {
+        [Symbol.toPrimitive](hint: string) : string | number | Boolean {
             if (hint === "number") {
                 return 10;
             }
@@ -113,7 +113,7 @@ function main() {
 }
 ```
 
-- Generic methods
+### - Generic methods
 ```TypeScript
 class Lib {
     static max<T>(a: T, b: T): T {
