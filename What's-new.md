@@ -1,5 +1,3 @@
-# What's new
-
 ### - Shared libraries
 ``test1`` - shared library file: 
 ```TypeScript
