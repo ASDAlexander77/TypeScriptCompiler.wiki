@@ -1,5 +1,16 @@
+### - Shared libraries with Import
+Export for functions (from previous example)
+```TypeScript
+import './shared_lib'
+
+function main()
+{
+	test1();
+}
+```
+
 ### - Shared libraries
-``test1`` - shared library file: 
+``shared_lib.ts`` - shared library file: 
 ```TypeScript
 export function test1()
 {
@@ -15,7 +26,7 @@ function LoadFunction(dllName: string, funcName: string)
 	return SearchForAddressOfSymbol(funcName);
 }
 
-let test1: () => void = LoadFunction("./1.dll", "test1");
+let test1: () => void = LoadFunction("./shared_lib.dll", "test1");
 
 function main()
 {
