@@ -1,3 +1,20 @@
+### - Literal Type Widening
+```TypeScript
+function main()
+{
+    let a: 10 = 11; // error
+    let b = 11; // ok
+    b = 10; // ok
+
+    print("done.");
+}
+```
+
+### - Build option --emit=exe in tsc to generate executable file
+```
+tsc --opt --emit=exe <file>.ts
+```
+
 ### - Shared libraries with Import
 Export for functions (from previous example)
 ```TypeScript
