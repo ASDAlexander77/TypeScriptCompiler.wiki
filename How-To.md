@@ -7,7 +7,7 @@ tsc.exe --di --opt_level=0 --emit=exe example.ts
 
 ### Compile in Visual Studio Code 
 * for ```Windows```
-file: launch.json
+file: `launch.json`
 ```JSON
 {
 	"name": "(Windows) tsc.exe - EXE",
@@ -32,7 +32,7 @@ file: launch.json
 ```
 
 * for ```Linux```
-file: launch.json
+file: `launch.json`
 ```JSON
 {
 	"name": "(Linux) tsc - Compile",
