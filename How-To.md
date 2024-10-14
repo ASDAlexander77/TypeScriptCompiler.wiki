@@ -43,6 +43,7 @@ file: `launch.json`
 		"--di",
 		"--opt_level=0",
 		"--emit=exe",
+                "--no-default-lib",
 		"-relocation-model=pic",
 		"~/dev/example.ts"
 	],
