@@ -1,11 +1,11 @@
 # Compile and Debug with ```Visual Studio Code```
 
-###Command line to compile
+### Command line to compile
 ```cmd
 tsc.exe --di --opt_level=0 --emit=exe example.ts
 ```
 
-###Compile in Visual Studio Code
+### Compile in Visual Studio Code
 file: launch.json
 ```JSON
 {
