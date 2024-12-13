@@ -1,3 +1,62 @@
+
+### - indexes for classes and interfaces, properties for interfaces
+```TypeScript
+class Test {
+    // declare index (to assigning get/set methods to it)
+    [index1: number]: string;
+    
+    get(index: number): string {
+        return "index";
+    }
+
+    set(index: number, value: string) {
+    }
+
+    get val(): string {
+        return "prop";
+    }
+}
+
+interface ITest {
+    [index1: number]: string;
+
+    get val(): string;
+}
+
+const t = new Test();
+print(t[10]);
+
+const ti: ITest = t;
+print(ti[10]);
+print(ti.val);
+```
+
+### - no need to define 'main' function
+```TypeScript
+const arr = [1, 2, 3, 4, 5];
+for (const b of arr)
+    print(b);
+``` 
+
+### - Accessor for object fields
+```TypeScript
+let obj = {
+    p: 1.0,
+    get value() { return this.p; },
+    set value(v: number) { this.p = v; },
+}
+```
+
+- Class static block
+```TypeScript
+class C {
+    static x: number;
+    static {
+        C.x = 1;
+    }
+}
+```
+
 ### - cast from Union Types
 ```TypeScript
 let a: string | number = 5;
