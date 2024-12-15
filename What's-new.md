@@ -148,6 +148,7 @@ tsc --opt --emit=exe <file>.ts
 ### - Shared libraries with Import
 Export for functions (from previous example)
 ```TypeScript
+// ./shared_lib can point to shared_lib.ts file or shared_lib.dll file (compiled with tsc --emit=dll shared_lib.ts command)
 import './shared_lib'
 
 function main()
