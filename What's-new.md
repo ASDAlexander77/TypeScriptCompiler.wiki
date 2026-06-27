@@ -164,12 +164,16 @@ const s4: f64 = 1.0;
 
 ### Reference types (pointers)
 
+`Ref(x)` takes a reference (address) of an lvalue, and `Deref(ref)` reads the value back through it.
+
 ```TypeScript
 let a = [1, 2, 3];
-const view: Reference<TypeOf<1>> = ReferenceOf(a[1]);
-const data = LoadReference(view);
-const data1 = LoadReference(view[1]);
+const view: Ref<TypeOf<1>> = Ref(a[1]);
+const data = Deref(view);
+const data1 = Deref(view[1]);
 ```
+
+> `ReferenceOf` / `LoadReference` (and the `Reference<T>` type) remain available as deprecated aliases of `Ref` / `Deref` / `Ref<T>`.
 
 ### Literal type widening
 
