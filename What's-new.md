@@ -1,40 +1,44 @@
-# What's New
+# A tour of the language
 
-A tour of the TypeScript language features and compiler options supported by **TypeScriptCompiler (`tsc`)**. Each section below shows a short, runnable snippet.
+TypeScript features and tslang's own extensions, each with a short program you can run. Every example
+was checked with `tslang` v0.0-pre-alpha162.
 
-> Most examples can be compiled and run directly, e.g. `tsc --emit=exe example.ts`.
+> For what changed in each release, see [What's new](https://github.com/ASDAlexander77/TypeScriptCompiler/blob/main/docs/whats-new.md) in the repository: it is kept up to date with every change.
+
+Run an example with the JIT, `tslang example.ts`, or build an executable with `tslang --emit=exe example.ts`.
 
 ## Contents
 
-- [Object-Oriented Programming](#object-oriented-programming)
+- [Object-oriented programming](#object-oriented-programming)
   - [Index signatures for classes and interfaces](#index-signatures-for-classes-and-interfaces)
   - [Accessors for object fields](#accessors-for-object-fields)
   - [Class static block](#class-static-block)
   - [Accessor keyword (static and instance)](#accessor-keyword-static-and-instance)
   - [Generic methods](#generic-methods)
-- [Type System](#type-system)
+- [Type system](#type-system)
   - [Cast from union types](#cast-from-union-types)
   - [Untyped functions are generic](#untyped-functions-are-generic)
-  - [Native type aliases](#native-type-aliases)
-  - [Reference types (pointers)](#reference-types-pointers)
-  - [Literal type widening](#literal-type-widening)
-- [Modern Syntax](#modern-syntax)
+  - [Native number types](#native-number-types)
+  - [References (pointers)](#references-pointers)
+  - [Literal types](#literal-types)
+- [Modern syntax](#modern-syntax)
   - [No `main` function required](#no-main-function-required)
   - [Logical assignments](#logical-assignments)
   - [Optional tuple elements](#optional-tuple-elements)
   - [Explicit resource management (`using`)](#explicit-resource-management-using)
-- [Advanced Patterns](#advanced-patterns)
+- [Advanced patterns](#advanced-patterns)
   - [Union types in `yield`](#union-types-in-yield)
   - [Well-known symbols](#well-known-symbols)
-- [Compilation & Modules](#compilation--modules)
-  - [Emit an executable (`--emit=exe`)](#emit-an-executable---emitexe)
-  - [Shared libraries with import](#shared-libraries-with-import)
-  - [Loading a shared library at runtime](#loading-a-shared-library-at-runtime)
+- [Compiling and modules](#compiling-and-modules)
+  - [An executable (`--emit=exe`)](#an-executable---emitexe)
+  - [Shared libraries with `import`](#shared-libraries-with-import)
+  - [Loading a shared library at run time](#loading-a-shared-library-at-run-time)
   - [Debug information (`--di`)](#debug-information---di)
+- [More](#more)
 
 ---
 
-## Object-Oriented Programming
+## Object-oriented programming
 
 ### Index signatures for classes and interfaces
 
@@ -64,11 +68,11 @@ interface ITest {
 }
 
 const t = new Test();
-print(t[10]);
+print(t[10]);   // index
 
 const ti: ITest = t;
-print(ti[10]);
-print(ti.val);
+print(ti[10]);  // index
+print(ti.val);  // prop
 ```
 
 ### Accessors for object fields
@@ -78,7 +82,10 @@ let obj = {
     p: 1.0,
     get value() { return this.p; },
     set value(v: number) { this.p = v; },
-}
+};
+
+obj.value = 5;
+print(obj.value); // 5
 ```
 
 ### Class static block
@@ -90,6 +97,8 @@ class C {
         C.x = 1;
     }
 }
+
+print(C.x); // 1
 ```
 
 ### Accessor keyword (static and instance)
@@ -102,6 +111,9 @@ class Person {
         this.name = name;
     }
 }
+
+Person.sname = "people";
+print(new Person("Ann").name, Person.sname); // Ann people
 ```
 
 ### Generic methods
@@ -123,35 +135,40 @@ function main() {
 
 ---
 
-## Type System
+## Type system
 
 ### Cast from union types
 
 ```TypeScript
 let a: string | number = 5;
-let b: string = a; // b is "5"
+let b: string = a;
+print(b); // 5
 ```
 
 ### Untyped functions are generic
 
-Functions and methods declared without explicit parameter types are treated as generics.
+Functions and methods declared without parameter types are generic: each call is compiled for the types it is given.
 
 ```TypeScript
-static class Array {
-    public of(...arg) {
-        return arg;
+class List {
+    static of(...args) {
+        return args;
     }
 
-    public from(arrayLike) {
+    static from(arrayLike) {
         return [...arrayLike];
     }
 }
+
+print(List.of(1, 2, 3));   // [ 1, 2, 3 ]
+print(List.from("abc"));   // [ 'a', 'b', 'c' ]
 ```
 
-### Native type aliases
+A program's class cannot take the name of a class of the default library (`Array`, `Map`, ...): that is an error.
+
+### Native number types
 
 ```TypeScript
-// Available aliases:
 // byte, short, ushort, int, uint, long, ulong, char,
 // i8, i16, i32, i64, u8, u16, u32, u64, s8, s16, s32, s64,
 // f16, f32, f64, f128, half, float, double, index
@@ -160,27 +177,31 @@ const s1: s8 = -1;
 const s2: u16 = 2;
 const s3: i32 = 3;
 const s4: f64 = 1.0;
+print(s1, s2, s3, s4); // -1 2 3 1
 ```
 
-### Reference types (pointers)
+### References (pointers)
 
-`Ref(x)` takes a reference (address) of an lvalue, and `Deref(ref)` reads the value back through it.
+`Ref(x)` takes a reference (the address) of a variable or an element, and `Deref(ref)` reads the value through it.
 
 ```TypeScript
 let a = [1, 2, 3];
 const view: Ref<TypeOf<1>> = Ref(a[1]);
-const data = Deref(view);
-const data1 = Deref(view[1]);
+const data = Deref(view);     // 2
+const data1 = Deref(view[1]); // 3: the element after it
+print(data, data1);
 ```
 
 > `ReferenceOf` / `LoadReference` (and the `Reference<T>` type) remain available as deprecated aliases of `Ref` / `Deref` / `Ref<T>`.
 
-### Literal type widening
+### Literal types
+
+A variable given a literal type takes only that value; one with no type written takes any number.
 
 ```TypeScript
 function main()
 {
-    let a: 10 = 11; // error
+    let a: 10 = 11; // error: can't cast from literal type: '11 : si32' to '10 : si32'
     let b = 11;     // ok
     b = 10;         // ok
 
@@ -190,7 +211,7 @@ function main()
 
 ---
 
-## Modern Syntax
+## Modern syntax
 
 ### No `main` function required
 
@@ -204,28 +225,28 @@ for (const b of arr)
 
 ### Logical assignments
 
-Supports `??=`, `||=`, and `&&=`.
+`??=`, `||=` and `&&=`.
 
 ```TypeScript
 function foo1(f?: (a: number) => number) {
-    f ??= ((a: number) => a)
-    f(42);
+    f ??= ((a: number) => a);
+    print(f(42));
 }
 
 function foo2(f?: (a: number) => number) {
-    f ||= ((a: number) => a)
-    f(42);
+    f ||= ((a: number) => a);
+    print(f(42));
 }
 
 function foo3(f?: (a: number) => number) {
-    f &&= ((a: number) => a)
-    f(42);
+    f &&= ((a: number) => a);
+    print(f(42));
 }
 
 function main() {
-    foo1();
-    foo2();
-    foo3((a: number) => a * 2);
+    foo1();                       // 42
+    foo2();                       // 42
+    foo3((a: number) => a * 2);   // 42: &&= replaced it
 }
 ```
 
@@ -251,14 +272,14 @@ function main() {
 
 ### Explicit resource management (`using`)
 
-A `using` declaration disposes the resource via `Symbol.dispose` when the scope exits.
+A `using` declaration disposes of the resource through `Symbol.dispose` when its scope ends.
 
 ```TypeScript
 function main()
 {
     using file = new TempFile(".some_temp_file");
     print("done.");
-}
+}   // prints "dispose" here
 
 class TempFile {
     #path: string;
@@ -278,11 +299,11 @@ class TempFile {
 
 ---
 
-## Advanced Patterns
+## Advanced patterns
 
 ### Union types in `yield`
 
-`yield*` can delegate to a generator yielding a union of types.
+`yield*` can delegate to a generator that yields values of several types.
 
 ```TypeScript
 function* g() {
@@ -310,7 +331,7 @@ function main() {
 ```TypeScript
 const object1 = {
 
-    [Symbol.toPrimitive](hint: string) : string | number | Boolean {
+    [Symbol.toPrimitive](hint: string) : string | number | boolean {
         if (hint === "number") {
             return 10;
         }
@@ -323,19 +344,18 @@ const object1 = {
 };
 
 print(+object1);      // 10      hint is "number"
-print(`${object1}`);  // "hello" hint is "string"
-print(object1 + "");  // "true"  hint is "default"
+print(`${object1}`);  // hello   hint is "string"
+print(object1 + "");  // true    hint is "default"
 ```
 
 **`Symbol.iterator`**
 
 ```TypeScript
-class StringIterator {
+class Countdown {
+    constructor(private n: number) {}
     next() {
-        return {
-            done: true,
-            value: ""
-        };
+        if (this.n > 0) return { done: false, value: this.n-- };
+        return { done: true, value: 0 };
     }
     [Symbol.iterator]() {
         return this;
@@ -343,25 +363,29 @@ class StringIterator {
 }
 
 function main() {
-    for (const v of new StringIterator) { }
+    for (const v of new Countdown(3)) print(v); // 3 2 1
 }
 ```
 
 ---
 
-## Compilation & Modules
+## Compiling and modules
 
-### Emit an executable (`--emit=exe`)
+### An executable (`--emit=exe`)
 
 ```cmd
-tsc --opt --emit=exe <file>.ts
+tslang --opt --emit=exe <file>.ts
 ```
 
-### Shared libraries with import
+On Linux add `--relocation-model=pic`. More in [Running and compiling programs](https://github.com/ASDAlexander77/TypeScriptCompiler/blob/main/docs/running.md).
 
-Export functions from a shared library and import them by path. The path can point to a `.ts` source file or to a `.dll` compiled with `tsc --emit=dll shared_lib.ts`.
+### Shared libraries with `import`
 
-`shared_lib.ts` — the shared library:
+Export functions from a shared library and import them by path. The path can point to a `.ts` source file, or to a
+library built with `tslang --emit=dll shared_lib.ts`, which writes `shared_lib.dll` (`.so` on Linux) and
+`shared_lib.d.ts`, its declarations: keep the two together.
+
+`shared_lib.ts`, the shared library:
 
 ```TypeScript
 export function test1()
@@ -370,10 +394,10 @@ export function test1()
 }
 ```
 
-Consuming it:
+Using it:
 
 ```TypeScript
-// './shared_lib' can resolve to shared_lib.ts or shared_lib.dll
+// './shared_lib' is shared_lib.ts, or shared_lib.dll with its shared_lib.d.ts
 import './shared_lib'
 
 function main()
@@ -382,7 +406,18 @@ function main()
 }
 ```
 
-### Loading a shared library at runtime
+### Loading a shared library at run time
+
+An exported function's name in the library carries its module's name. Mark it `@dllexport` to export it under its
+plain name, so that it can be found by that name:
+
+```TypeScript
+@dllexport
+export function test1()
+{
+    print("Hello World!");
+}
+```
 
 ```TypeScript
 function LoadFunction(dllName: string, funcName: string)
@@ -399,8 +434,19 @@ function main()
 }
 ```
 
+> Build it with `--emit=exe`: under the JIT, what the library prints is lost for now ([#1997](https://github.com/ASDAlexander77/TypeScriptCompiler/issues/1997)).
+
 ### Debug information (`--di`)
 
 ```cmd
-tsc --opt_level=0 --di --emit=obj <file>.ts
+tslang --opt_level=0 --di --emit=obj <file>.ts
 ```
+
+Debugging JIT code with GDB, and in Visual Studio Code, is in [Running and compiling programs](https://github.com/ASDAlexander77/TypeScriptCompiler/blob/main/docs/running.md).
+
+---
+
+## More
+
+The [documentation in the repository](https://github.com/ASDAlexander77/TypeScriptCompiler/blob/main/README.md#documentation)
+covers memory models (`gc`, `rc`, `own`), GPU kernels, NPU graphs, WebAssembly, Android, C and C++ bindings, JSX and more.
